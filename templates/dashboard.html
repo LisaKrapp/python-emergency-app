@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-12">
+    <h1 class="h4">Dashboards</h1>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm border border-2">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Verteilung Meldungen pro Baustelle</h2>
+        <canvas id="pieSites" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm border border-2">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Verteilung Meldungen nach Körperteil</h2>
+        <canvas id="pieBodyParts" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm border border-2">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Meldungen – letzte 30 Tage</h2>
+        <canvas id="barDays" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Daten aus Flask (sicher serialisiert)
+  const pieLabels = {{ pie_labels|tojson }};
+  const pieValues = {{ pie_values|tojson }};
+  const barLabels = {{ bar_labels|tojson }};
+  const barValues = {{ bar_values|tojson }};
+  const bpLabels = {{ bp_labels|tojson }};
+  const bpValues = {{ bp_values|tojson }};
+
+  // Pie Chart
+  new Chart(document.getElementById('pieSites').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels: pieLabels,
+      datasets: [{ data: pieValues }]
+    },
+    options: {
+      plugins: {
+        legend: { position: 'bottom' },
+        title: { display: pieLabels.length === 0, text: 'Keine Daten' }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('pieBodyParts').getContext('2d'), {
+    type: 'pie',
+    data: { labels: bpLabels, datasets: [{ data: bpValues }] },
+    options: {
+      plugins: {
+        legend: { position: 'bottom' },
+        title: { display: bpLabels.length === 0, text: 'Keine Daten' }
+      }
+    }
+  });
+
+  // Bar Chart
+  new Chart(document.getElementById('barDays').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [{ label: 'Incidents', data: barValues }]
+    },
+    options: {
+      scales: {
+        x: { ticks: { maxRotation: 0, autoSkip: true } },
+        y: { beginAtZero: true, precision: 0 }
+      },
+      plugins: {
+        legend: { display: false },
+        title: { display: barLabels.length === 0, text: 'Keine Daten' }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+Flask
+pydantic
+flask-cors
+sqlalchemy
+pymysql
+cryptography
+tzdata

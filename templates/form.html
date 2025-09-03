@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8"> <!-- passt sich an: 100% mobil, schmaler auf Desktop -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Notfall melden hier bitte</h1>
+        <form method="post" action="{{ url_for('create_incident') }}" novalidate>
+          <!-- Name -->
+          <div class="mb-3">
+            <label class="form-label">Name des Meldenden</label>
+            <input name="meldender_name" class="form-control" required>
+          </div>
+          <!-- Verletzter -->
+          <div class="mb-3">
+            <label class="form-label">Name des Verletzten (wenn anders als Meldender)</label>
+            <input name="verletzter_name" class="form-control" required>
+          </div>
+          <!-- Datum -->
+          <div class="mb-3">
+            <label class="form-label">Datum/Zeit</label>
+            <input name="datum" type="datetime-local" class="form-control">
+          </div>
+
+          <!-- Adresse -->
+          <div class="mt-3">
+            <label for="construction_site_id" class="form-label">Baustelle</label>
+            <select name="construction_site_id" id="construction_site_id" class="form-select" required>
+                {% for s in dropdowns.sites %}
+                <option value="{{ s.id }}">{{ s.name }} – {{ s.address }}</option>
+                {% endfor %}
+            </select>
+        </div>
+          <!-- Dropdowns im Grid: 1 Spalte mobil, 2 Spalten ab md -->
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Art des Notfalls</label>
+              <select name="injury_type_id" class="form-select" required>
+                {% for i in dropdowns.arten %}
+                    <option value="{{ i.id }}">{{ i.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Betroffenes Körperteil</label>
+              <select name="body_part_id" class="form-select" required>
+                {% for b in dropdowns.koerperteile %}
+                    <option value="{{ b.id }}">{{ b.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        <!-- Radio Buttons - Verletzungsgrad -->
+          <div class="mt-3">
+            <label class="form-label d-block">Verletzungsgrad</label>
+            {% for s in dropdowns.grade %}
+                <div class="form-check form-check-inline">
+                <input type="radio" name="severity_id" value="{{ s.id }}" required>
+                <label class="form-check-label">{{ s.name }}</label>
+                </div>
+            {% endfor %}
+            </div>
+          <!-- Beschreibung -->
+          <div class="mt-3">
+            <label class="form-label">Beschreibung</label>
+            <textarea name="beschreibung" rows="4" class="form-control" required></textarea>
+          </div>
+          <button class="btn btn-primary mt-3 w-100 w-md-auto">Absenden</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

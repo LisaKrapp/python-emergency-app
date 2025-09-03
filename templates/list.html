@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-11">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h1 class="h4 mb-0">Eingegangene Meldungen</h1>
+      {% if days_since_last is not none %}
+        {% if days_since_last == 0 %}
+          <span class="badge text-bg-success">Letzter Vorfall: Heute</span>
+        {% elif days_since_last == 1 %}
+          <span class="badge text-bg-warning">Letzter Vorfall: Gestern</span>
+        {% else %}
+          <span class="badge text-bg-secondary">Letzter Vorfall: vor {{ days_since_last }} Tagen</span>
+        {% endif %}
+      {% else %}
+        <span class="badge text-bg-info">Noch keine Vorfälle</span>
+      {% endif %}
+    </div>
+
+    {% if incidents %}
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Meldender</th>
+              <th>Datum</th>
+              <th>Baustelle</th>
+              <th>Verletzter</th>
+              <th>Art</th>
+              <th>Körperteil</th>
+              <th>Grad</th>
+              <th>Beschreibung</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inc in incidents %}
+              <tr>
+                <td>{{ inc.id }}</td>
+                <td>{{ inc.meldender_name }}</td>
+                <td>{{ inc.datum.strftime('%d.%m.%Y %H:%M') if inc.datum else '' }}</td>
+                <td>{{ inc.construction_site.name }} – {{ inc.construction_site.address }}</td>
+                <td>{{ inc.verletzter_name or '-' }}</td>
+                <td>{{ inc.injury_type.name }}</td>
+                <td>{{ inc.body_part.name }}</td>
+                <td>{{ inc.severity.name }}</td>
+                <td>{{ inc.beschreibung or '' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">Noch keine Meldungen vorhanden.</p>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">Neue Meldung erfassen</a>
+  </div>
+</div>
+{% endblock %}
